@@ -32,7 +32,14 @@ A portal view renders the destination level with a virtual camera. DH now render
 - The destination level's LOD quad tree is ticked around the portal view camera (`ClientApi.tickPortalViewLevel` / `IDhClientLevel.clientTickAt`), because normal client ticks skip levels the player is not in.
 - Vanilla fog stays enabled during actual portal traversal only; portal destination views follow DH's fog setting, like the main view.
 
-Note for test portals: the Nether destination Y must be a valid Nether Y. Cubism shifts portal destination Y; setting the portal destination with cube Y 79.5 placed it at Nether Y -48.5 (below the Nether), which rendered only the red Nether fog clear color. Setting cube Y 192 gives Nether Y 64 and the portal view shows the Nether terrain and LODs.
+Note for test portals: the Nether destination Y must be a valid Nether Y. Cubism shifts portal destination Y; setting the portal destination with cube Y 79.5 placed it at Nether Y -48.5 (below the Nether), which rendered only the red Nether fog clear color. Setting cube Y 192 gives Nether Y 64 and the portal view shows the Nether terrain and LODs. The same shift applies to `portal tp` in this world (Y 64 became Nether Y -64).
+
+Validated in game with a 4x5 portal and distance 2.5:
+
+- Portal view draws the Nether terrain, lava sea and lava falls in depth; log `Cubism render ... the_nether, sections drawn [4-6], other-face or non-terrain sections hidden [396]`. The low drawn count comes from Cubism's face-wedge cull plus sparse Nether LOD data; the hidden count dominates.
+- Test with `enableSsao=true` and `enableDhFog=true`: portal view renders with SSAO and DH fog, no shader errors in the log.
+- Not validated: walking through the portal. With input forward held (survival and creative), the player stops at the portal plane (0.3 blocks before it) and the dimension does not change; `portal tp` after that fell into the void because of the Y shift. The main Nether view after a real crossing was not checked.
+- Config used for the portal-view captures: `enableSsao=true`, `enableDhFog=true`. Final test config is left at `enableSsao=false`, `enableDhFog=false` because the walk-through test is not clean.
 
 ## Immersive Portals Revamped legacy `RenderStates` mixin
 
