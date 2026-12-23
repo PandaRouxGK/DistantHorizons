@@ -12,9 +12,9 @@ On 26.4.1 the Veil/Blaze shader compiler rejects two DH shaders:
 
 Fog source fix (in this branch): `fog/blaze/frag.fsh` used forward declarations (function prototypes without a body), which the 26.4 Veil GLSL tree writer cannot handle (`this.body` is null). The prototypes were removed and the helpers reordered so each is defined before use, with `main()` last. The pipeline now compiles, including in Immersive Portals portal views where vanilla fog forces DH fog on even with `enableDhFog = false`.
 
-Remaining workaround for SSAO (no test of a source fix yet):
+SSAO source fix (in this branch): the 26.4 Veil GLSL tree writer drops the semicolon after a postfix increment used as a statement (`sampleCount++;` became `sampleCount++`), which glslang rejected as `unexpected RIGHT_BRACE, expecting COMMA or SEMICOLON`. In `ssao/blaze/frag.fsh` the loop condition no longer calls `clamp(...)`, the redeclared `offset`/`const in` were removed, helpers are defined before `main()`, and the counter is incremented with `sampleCount = sampleCount + 1;`. The rewritten shader passes `glslangValidator -S frag`, and the game log has no SSAO shader or pipeline errors with `enableSsao = true`.
 
-In `config/DistantHorizons.toml` set:
+Recommended config unless testing the shaders:
 
 ```toml
 [client.advanced.graphics.quality]
@@ -23,8 +23,6 @@ In `config/DistantHorizons.toml` set:
 [client.advanced.graphics.fog]
     enableDhFog = false
 ```
-
-The SSAO parse error (`unexpected RIGHT_BRACE` around `GetSpiralOcclusion`) still needs a rewrite of the loop condition/redeclared `offset` in `ssao/blaze/frag.fsh` or a smaller repro against Veil; until then keep `enableSsao = false`.
 
 ## Immersive Portals Revamped legacy `RenderStates` mixin
 
@@ -44,3 +42,4 @@ Verified: no plotyard rows in the overworld DH database (`PosX/PosZ > 100000`), 
 - Cubism face strips and the space region are read through `ICubismAccessor` (reflection on `dev.cubism.cube.SeamLayout`).
 - LOD sections outside the camera face strip and non-terrain chunks are hidden.
 - Seam passes fold neighbor-face LOD buffers into the camera face frame using Cubism `sharesSeam` / `motion` and the per-face camera position.
+- Fine LODs near edges: the LOD quad tree also measures detail distance from the camera position mirrored across each shared seam into the neighbor face (`SharedApi.getFoldedSeamCameraBlock`), taking the finer of player and seam-camera distance, so neighbor-face sections near the edge load at fine detail. Child detail is clamped so the tree stays monotonic near face boundaries.
