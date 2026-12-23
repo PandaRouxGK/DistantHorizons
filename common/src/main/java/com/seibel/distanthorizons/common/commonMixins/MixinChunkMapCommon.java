@@ -39,6 +39,12 @@ public class MixinChunkMapCommon
 		chunkPosZ = chunk.getPos().z();
 		#endif
 		
+		// Cubism space/void chunks and Sable sub-level plots are not terrain
+		if (SharedApi.isChunkNonTerrain(levelWrapper, chunkPosX, chunkPosZ))
+		{
+			return;
+		}
+		
 		// is this position already being updated?
 		if (SharedApi.isChunkAtChunkPosAlreadyUpdating(levelWrapper, chunkPosX, chunkPosZ))
 		{

@@ -141,6 +141,8 @@ public class FabricMain extends AbstractModInitializer implements ClientModIniti
 		this.tryCreateModCompatAccessor("bclib", IBCLibAccessor.class, BCLibAccessor::new);
 		this.tryCreateModCompatAccessor("c2me", IC2meAccessor.class, C2meAccessor::new);
 		this.tryCreateModCompatAccessor(IImmersivePortalsAccessor.MOD_ID_ARRAY, IImmersivePortalsAccessor.class, ImmersivePortalsAccessorFabric::new);
+		this.tryCreateModCompatAccessor("cubism", ICubismAccessor.class, CubismAccessor::new);
+		this.tryCreateModCompatAccessor("sable", ISableAccessor.class, SableAccessor::new);
 		this.tryCreateModCompatAccessor("chunky", IChunkyAccessor.class, ChunkyAccessor::new);
 		
 		#if MC_VER >= MC_1_20_1

@@ -294,6 +294,11 @@ public class DhInternalServerGenerator
 				{
 					ChunkPos chunkPos = chunkPosIterator.next();
 					
+					if (this.isChunkExcluded(chunkPos))
+					{
+						continue;
+					}
+					
 					CompletableFuture<ChunkWrapper> requestChunkFuture;
 					
 					requestChunkFuture =
@@ -399,6 +404,10 @@ public class DhInternalServerGenerator
 			while (chunkPosIterator.hasNext())
 			{
 				ChunkPos chunkPos = chunkPosIterator.next();
+				if (this.isChunkExcluded(chunkPos))
+				{
+					continue;
+				}
 				releaseFutures.add(this.releaseChunkFromServerAsync(this.params.mcServerLevel, chunkPos));
 			}
 
@@ -523,8 +532,27 @@ public class DhInternalServerGenerator
 		}, MS_TO_IGNORE_CHUNK_AFTER_COMPLETION);
 	}
 
+	/** True for Cubism space/void chunks and Sable sub-level plots, which DH must not load or store. */
+	private boolean isChunkExcluded(ChunkPos chunkPos)
+	{
+		int chunkX;
+		int chunkZ;
+		#if MC_VER <= MC_1_21_11
+		chunkX = chunkPos.x;
+		chunkZ = chunkPos.z;
+		#else
+		chunkX = chunkPos.x();
+		chunkZ = chunkPos.z();
+		#endif
+		return SharedApi.isChunkNonTerrain(this.dhServerLevel.getServerLevelWrapper(), chunkX, chunkZ);
+	}
+	
 	private CompletableFuture<ChunkWrapper> requestChunkFromServerAsync(ChunkPos chunkPos)
 	{
+		if (this.isChunkExcluded(chunkPos))
+		{
+			return CompletableFuture.completedFuture(null);
+		}
 		#if MC_VER <= MC_1_12_2
 		{
 			WorldServer level = this.params.mcServerLevel;

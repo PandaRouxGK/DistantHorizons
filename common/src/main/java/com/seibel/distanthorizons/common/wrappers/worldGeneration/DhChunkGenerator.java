@@ -37,6 +37,7 @@ import com.seibel.distanthorizons.core.api.internal.chunkUpdating.ChunkUpdateQue
 import com.seibel.distanthorizons.core.api.internal.chunkUpdating.WorldChunkUpdateManager;
 import com.seibel.distanthorizons.core.generation.DhLightingEngine;
 import com.seibel.distanthorizons.core.level.IDhServerLevel;
+import com.seibel.distanthorizons.core.api.internal.SharedApi;
 import com.seibel.distanthorizons.core.config.Config;
 import com.seibel.distanthorizons.core.logging.DhLogger;
 import com.seibel.distanthorizons.core.logging.DhLoggerBuilder;
@@ -107,6 +108,11 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 
 public final class DhChunkGenerator implements IChunkGenerator
 {
+	/** True for Cubism space/void chunks and Sable sub-level plots, which DH must not load or store. */
+	private boolean isChunkExcluded(DhChunkPos chunkPos)
+	{
+		return SharedApi.isChunkNonTerrain(this.dhServerLevel.getServerLevelWrapper(), chunkPos.getX(), chunkPos.getZ());
+	}
 	public static final DhLogger LOGGER = new DhLoggerBuilder()
 		.name("LOD World Gen")
 		.fileLevelConfig(Config.Common.Logging.logWorldGenEventToFile)
@@ -392,6 +398,10 @@ public final class DhChunkGenerator implements IChunkGenerator
 		{
 			ChunkPos chunkPos = existingChunkPosIterator.next();
 			DhChunkPos dhChunkPos = McObjectConverter.convert(chunkPos);
+			if (this.isChunkExcluded(dhChunkPos))
+			{
+				continue;
+			}
 			
 			CompletableFuture<ChunkWrapper> getExistingChunkFuture
 				// running async allows file IO to run in parallel when C2ME is present
@@ -424,6 +434,10 @@ public final class DhChunkGenerator implements IChunkGenerator
 		{
 			ChunkPos chunkPos = emptyChunkPosIterator.next();
 			DhChunkPos dhChunkPos = McObjectConverter.convert(chunkPos);
+			if (this.isChunkExcluded(dhChunkPos))
+			{
+				continue;
+			}
 			
 			// create empty chunks outside the generation radius
 			if (!readFutureByDhChunkPos.containsKey(dhChunkPos))
@@ -584,7 +598,15 @@ public final class DhChunkGenerator implements IChunkGenerator
 			{
 				ChunkPos chunkPos = iterator.next();
 				DhChunkPos dhChunkPos = McObjectConverter.convert(chunkPos);
+				if (this.isChunkExcluded(dhChunkPos))
+				{
+					continue;
+				}
 				ChunkWrapper wrappedChunk = chunkWrappersByDhPos.get(dhChunkPos);
+				if (wrappedChunk == null)
+				{
+					continue;
+				}
 				
 				// only pass along chunks that have been generated up to BIOMES
 				// this is to prevent issues with generating existing
