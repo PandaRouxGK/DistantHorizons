@@ -24,6 +24,16 @@ Recommended config unless testing the shaders:
     enableDhFog = false
 ```
 
+## Immersive Portals Revamped portal views
+
+A portal view renders the destination level with a virtual camera. DH now renders destination LODs in that view:
+
+- Portal views use the destination camera position from the shared camera render state (not the main overworld camera).
+- The destination level's LOD quad tree is ticked around the portal view camera (`ClientApi.tickPortalViewLevel` / `IDhClientLevel.clientTickAt`), because normal client ticks skip levels the player is not in.
+- Vanilla fog stays enabled during actual portal traversal only; portal destination views follow DH's fog setting, like the main view.
+
+Note for test portals: the Nether destination Y must be a valid Nether Y. Cubism shifts portal destination Y; setting the portal destination with cube Y 79.5 placed it at Nether Y -48.5 (below the Nether), which rendered only the red Nether fog clear color. Setting cube Y 192 gives Nether Y 64 and the portal view shows the Nether terrain and LODs.
+
 ## Immersive Portals Revamped legacy `RenderStates` mixin
 
 The old DH mixin `MixinImmersivePortalsRenderStates` targets `RenderStates.updatePreRenderInfo`, which no longer exists in Immersive Portals Revamped 2.10.8-port.1. It used to log `Immersive Portals Mixin Fail` in chat.

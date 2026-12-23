@@ -386,7 +386,13 @@ public class MixinLevelRenderer
 				ClientApi.RENDER_STATE.clientLevelWrapper = ClientLevelWrapper.getWrapperIfDifferent(
 					ClientApi.RENDER_STATE.clientLevelWrapper, renderLevel);
 			}
+			com.seibel.distanthorizons.core.wrapperInterfaces.world.IClientLevelWrapper destWrapper = ClientApi.RENDER_STATE.clientLevelWrapper;
 			ClientApi.RENDER_STATE.partialTickTime = MinecraftRenderWrapper.INSTANCE.getPartialTickTime();
+			
+			// The destination level is not the player's level, so its LOD quad tree is not
+			// ticked by normal client ticks; tick it around the portal view camera here.
+			net.minecraft.world.phys.Vec3 viewPos = MinecraftRenderWrapper.INSTANCE.getLevelRenderState().cameraRenderState.pos;
+			ClientApi.INSTANCE.tickPortalViewLevel(destWrapper, viewPos.x, viewPos.z);
 		}
 		
 		ClientApi.RENDER_STATE.mcModelViewMatrix = McObjectConverter.convert(RenderSystem.getModelViewStack());

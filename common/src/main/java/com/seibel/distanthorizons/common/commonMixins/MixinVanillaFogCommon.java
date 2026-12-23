@@ -133,11 +133,12 @@ public class MixinVanillaFogCommon
 		cancelFog = cancelFog && !Config.Client.Advanced.Graphics.Fog.enableVanillaFog.get();
 		
 		
-		// since DH won't render through immersive portals 
-		// the vanilla fog should be enabled
+		// Portal traversal does not render source LODs, so keep vanilla fog there.
+		// Portal destination views do render DH LODs with the destination camera, so they can use DH fog like the main view.
 		IImmersivePortalsAccessor immersivePortals = ModAccessorInjector.INSTANCE.get(IImmersivePortalsAccessor.class);
 		if (immersivePortals != null
-			&& immersivePortals.isRenderingPortal())
+			&& immersivePortals.isRenderingPortal()
+			&& !immersivePortals.isRenderingPortalViews())
 		{
 			cancelFog = false;
 		}

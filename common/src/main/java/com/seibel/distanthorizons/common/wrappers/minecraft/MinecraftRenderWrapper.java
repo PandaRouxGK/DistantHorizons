@@ -283,6 +283,17 @@ public class MinecraftRenderWrapper implements IMinecraftRenderWrapper
 			}
 		}
 		
+		#if MC_VER > MC_26_3_0
+		// Immersive Portals portal views render the destination level with a virtual camera;
+		// the shared camera render state holds that destination camera.
+		if (DelayedAccessors.IMMERSIVE_PORTALS != null
+			&& DelayedAccessors.IMMERSIVE_PORTALS.isRenderingPortalViews())
+		{
+			net.minecraft.world.phys.Vec3 portalViewPos = this.getLevelRenderState().cameraRenderState.pos;
+			return new DhVec3d(portalViewPos.x, portalViewPos.y, portalViewPos.z);
+		}
+		#endif
+		
 		
 		
 		#if MC_VER <= MC_1_7_10
