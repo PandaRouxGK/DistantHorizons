@@ -88,6 +88,7 @@ import com.seibel.distanthorizons.common.wrappers.McObjectConverter;
 import com.seibel.distanthorizons.common.wrappers.world.ClientLevelWrapper;
 import com.seibel.distanthorizons.core.api.internal.ClientApi;
 import com.seibel.distanthorizons.core.dependencyInjection.ModAccessorInjector;
+import com.seibel.distanthorizons.core.wrapperInterfaces.modAccessor.IImmersivePortalsAccessor;
 import com.seibel.distanthorizons.core.wrapperInterfaces.modAccessor.IIrisAccessor;
 import com.seibel.distanthorizons.coreapi.ModInfo;
 import com.seibel.distanthorizons.core.logging.DhLoggerBuilder;
@@ -363,6 +364,13 @@ public class MixinLevelRenderer
 	{
 		// prevents compositing stale textures if DH doesn't render this frame
 		BlazeDhMcCompositeRenderer.INSTANCE.clearPending();
+		
+		// DH draws nothing in an Immersive Portals portal view
+		IImmersivePortalsAccessor immersivePortals = ModAccessorInjector.INSTANCE.get(IImmersivePortalsAccessor.class);
+		if (immersivePortals != null && immersivePortals.isRenderingPortal())
+		{
+			return;
+		}
 		
 		ClientApi.RENDER_STATE.mcModelViewMatrix = McObjectConverter.convert(RenderSystem.getModelViewStack());
 		ClientApi.RENDER_STATE.canRenderOrThrow();
