@@ -21,6 +21,7 @@ package com.seibel.distanthorizons.fabric;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.seibel.distanthorizons.common.AbstractModInitializer;
+import com.seibel.distanthorizons.common.commands.CommandInitializer;
 import com.seibel.distanthorizons.common.wrappers.gui.DhDebugScreenEntry;
 import com.seibel.distanthorizons.common.wrappers.minecraft.AbstractMinecraftSharedWrapper;
 import com.seibel.distanthorizons.core.config.Config;
@@ -75,6 +76,20 @@ public class FabricMain extends AbstractModInitializer implements ClientModIniti
 	private static final DhLogger LOGGER = new DhLoggerBuilder().build();
 	
 	
+	
+	#if MC_VER >= MC_26_4_1
+	@Override
+	public void onInitializeClient()
+	{
+		super.onInitializeClient();
+		
+		// Fabric only invokes the server entrypoint for dedicated servers,
+		// so register the server commands from the client entrypoint for the integrated server.
+		CommandInitializer commandInitializer = new CommandInitializer();
+		commandInitializer.onServerReady();
+		this.subscribeRegisterCommandsEvent(commandInitializer::initCommands);
+	}
+	#endif
 	
 	@Override
 	protected void createInitialSharedBindings()
