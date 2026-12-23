@@ -10,7 +10,9 @@ On 26.4.1 the Veil/Blaze shader compiler rejects two DH shaders:
 - `distanthorizons:ssao/blaze/frag`: `Couldn't parse GLSL ... syntax error, unexpected RIGHT_BRACE, expecting COMMA or SEMICOLON` (line 75, `float rotatePhase = dither * TAU;`). Loading then fails with `Couldn't preload shader distanthorizons:shaders/ssao/blaze/frag.fsh`, `Failed to find or load pipeline distanthorizons:ssao_render`, and DH disables its renderer.
 - `distanthorizons:fog/blaze/frag`: Veil fails while iterating the GLSL node list (`body is null`).
 
-Clean workaround (no DH source change, tested on this branch):
+Fog source fix (in this branch): `fog/blaze/frag.fsh` used forward declarations (function prototypes without a body), which the 26.4 Veil GLSL tree writer cannot handle (`this.body` is null). The prototypes were removed and the helpers reordered so each is defined before use, with `main()` last. The pipeline now compiles, including in Immersive Portals portal views where vanilla fog forces DH fog on even with `enableDhFog = false`.
+
+Remaining workaround for SSAO (no test of a source fix yet):
 
 In `config/DistantHorizons.toml` set:
 
@@ -22,8 +24,7 @@ In `config/DistantHorizons.toml` set:
     enableDhFog = false
 ```
 
-With both off, DH renders terrain and LODs on 26.4.1 without shader errors.
-A code fix would require rewriting the SSAO/fog Blaze shader sources to the syntax the 26.4 Veil compiler accepts; this is not done in this branch.
+The SSAO parse error (`unexpected RIGHT_BRACE` around `GetSpiralOcclusion`) still needs a rewrite of the loop condition/redeclared `offset` in `ssao/blaze/frag.fsh` or a smaller repro against Veil; until then keep `enableSsao = false`.
 
 ## Immersive Portals Revamped legacy `RenderStates` mixin
 

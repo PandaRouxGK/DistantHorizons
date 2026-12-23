@@ -267,8 +267,10 @@ public class BlazeDhTerrainRenderer implements IDhApiTerrainRenderer
 			{
 				// create data //
 				
-				float dhNearClipDistance = RenderUtil.getNearClipPlaneInBlocks();
-				if (!Config.Client.Advanced.Debugging.lodOnlyMode.get())
+				float dhNearClipDistance = renderEventParam.dhNearClipDistanceOverride >= 0f
+					? renderEventParam.dhNearClipDistanceOverride
+					: RenderUtil.getNearClipPlaneInBlocks();
+				if (renderEventParam.dhNearClipDistanceOverride < 0f && !Config.Client.Advanced.Debugging.lodOnlyMode.get())
 				{
 					// this added value prevents the near clip plane and discard circle from touching, which looks bad
 					dhNearClipDistance += 16f;

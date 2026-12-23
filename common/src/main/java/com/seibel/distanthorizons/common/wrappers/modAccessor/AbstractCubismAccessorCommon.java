@@ -49,6 +49,9 @@ public abstract class AbstractCubismAccessorCommon implements ICubismAccessor
 	private static Method regionAtMethod;
 	private static Method sharesSeamMethod;
 	private static Method motionMethod;
+	private static Method faceIndexAtMethod;
+	private static Method ownerStorageMethod;
+	private static java.lang.reflect.Field surfaceYField;
 	private static int spaceRegion = FACE_COUNT;
 	
 	/** Cache per Minecraft level object, so the layout is not looked up on every chunk. */
@@ -71,6 +74,9 @@ public abstract class AbstractCubismAccessorCommon implements ICubismAccessor
 			regionAtMethod = layoutClass.getMethod("regionAt", int.class, int.class);
 			sharesSeamMethod = layoutClass.getMethod("sharesSeam", int.class, int.class);
 			motionMethod = layoutClass.getMethod("motion", int.class, int.class);
+			faceIndexAtMethod = layoutClass.getMethod("faceIndexAt", int.class);
+			ownerStorageMethod = layoutClass.getMethod("ownerStorage", int.class, int.class, int.class, int[].class);
+			surfaceYField = layoutClass.getField("surfaceY");
 			try
 			{
 				spaceRegion = layoutClass.getField("SPACE").getInt(null);
@@ -208,6 +214,52 @@ public abstract class AbstractCubismAccessorCommon implements ICubismAccessor
 			}
 		}
 		return true;
+	}
+	
+	@Override
+	public int getSurfaceY(ILevelWrapper levelWrapper)
+	{
+		Object layout = getLayout(levelWrapper);
+		if (layout == null || surfaceYField == null)
+		{
+			return Integer.MIN_VALUE;
+		}
+		try
+		{
+			return surfaceYField.getInt(layout);
+		}
+		catch (Throwable e)
+		{
+			available = false;
+			LOGGER.warn("Cubism surface height lookup failed: [" + e + "].");
+			return Integer.MIN_VALUE;
+		}
+	}
+	
+	@Override
+	public boolean isBlockInFaceWedge(ILevelWrapper levelWrapper, int face, int blockX, int blockY, int blockZ)
+	{
+		Object layout = getLayout(levelWrapper);
+		if (layout == null || ownerStorageMethod == null || faceIndexAtMethod == null)
+		{
+			return true;
+		}
+		try
+		{
+			int[] owner = new int[3];
+			if (!(boolean) ownerStorageMethod.invoke(layout, blockX, blockY, blockZ, owner))
+			{
+				return false;
+			}
+			int ownerFace = (int) faceIndexAtMethod.invoke(layout, owner[0]);
+			return ownerFace == face;
+		}
+		catch (Throwable e)
+		{
+			available = false;
+			LOGGER.warn("Cubism wedge lookup failed: [" + e + "].");
+			return true;
+		}
 	}
 	
 	@Override
