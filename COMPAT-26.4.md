@@ -38,8 +38,9 @@ Validated in game with a 4x5 portal and distance 2.5:
 
 - Portal view draws the Nether terrain, lava sea and lava falls in depth; log `Cubism render ... the_nether, sections drawn [4-6], other-face or non-terrain sections hidden [396]`. The low drawn count comes from Cubism's face-wedge cull plus sparse Nether LOD data; the hidden count dominates.
 - Test with `enableSsao=true` and `enableDhFog=true`: portal view renders with SSAO and DH fog, no shader errors in the log.
-- Not validated: walking through the portal. With input forward held (survival and creative), the player stops at the portal plane (0.3 blocks before it) and the dimension does not change; `portal tp` after that fell into the void because of the Y shift. The main Nether view after a real crossing was not checked.
-- Config used for the portal-view captures: `enableSsao=true`, `enableDhFog=true`. Final test config is left at `enableSsao=false`, `enableDhFog=false` because the walk-through test is not clean.
+- Walk-through on the command-made test portal: blocked at the portal plane (stops 0.3 blocks before it, no teleport log) while the portal has `crossPortalCollisionEnabled=true`. Toggling the portal with `/portal toggle crossPortalCollisionEnabled` to `false` makes the same walk cross in about 3 s: log `Client Teleported Statically`, player arrives in the Nether at `(26.5, 61.0, 14.3)` on the arrival floor. With collision on, the same block happens with a clear air destination at Y 100, so the blocker is IPR cross-portal collision (`PortalCollisionHandler`) on this command portal, not DH and not missing destination blocks. The known-good PackFinal portal could not be reached for a clean control run because command teleports there land folded by the Cubism cube coordinate shift.
+- Config used for the portal-view and walk-through captures: `enableSsao=true`, `enableDhFog=true`; no shader errors. Final test config is left at `enableSsao=true`, `enableDhFog=true`.
+- Captures: `dh-m7-portal-before-walk.png` (portal view from the overworld before walking), `dh-m7-nether-after-walk.png` (main Nether view right after the walk-through), `dh-m7-after-walk-collision-off.png` (arrival with collision disabled).
 
 ## Immersive Portals Revamped legacy `RenderStates` mixin
 
