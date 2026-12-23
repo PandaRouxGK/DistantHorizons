@@ -10,6 +10,7 @@ import com.seibel.distanthorizons.common.wrappers.McObjectConverter;
 import com.seibel.distanthorizons.core.api.internal.ClientApi;
 import com.seibel.distanthorizons.core.dependencyInjection.ModAccessorInjector;
 import com.seibel.distanthorizons.core.util.math.DhMat4f;
+import com.seibel.distanthorizons.core.wrapperInterfaces.modAccessor.AbstractImmersivePortalsAccessor;
 import com.seibel.distanthorizons.core.wrapperInterfaces.modAccessor.IIrisAccessor;
 import org.joml.Matrix4f;
 
@@ -33,15 +34,21 @@ public class MixinProjectionMatrixBufferCommon
 			return;
 		}
 		
+		DhMat4f dhMatrix = McObjectConverter.convert(matrix);
+		
+		// Immersive Portals portal views write their destination projection through
+		// ProjectionMatrixBuffer as well; keep the latest one (the oblique view projection).
+		if (AbstractImmersivePortalsAccessor.isRenderingPortalViewsStatic())
+		{
+			ClientApi.RENDER_STATE.mcProjectionMatrix = dhMatrix;
+			return;
+		}
+		
 		// only get a new matrix if requested
 		if (!getNewMvmMatrix)
 		{
 			return;
 		}
-		
-		
-		
-		DhMat4f dhMatrix = McObjectConverter.convert(matrix);
 		if (dhMatrix.equals(DhMat4f.IDENTITY))
 		{
 			// it's possible Mojang may pass in the identity matrix

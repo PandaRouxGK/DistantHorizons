@@ -434,10 +434,9 @@ public final class DhChunkGenerator implements IChunkGenerator
 		{
 			ChunkPos chunkPos = emptyChunkPosIterator.next();
 			DhChunkPos dhChunkPos = McObjectConverter.convert(chunkPos);
-			if (this.isChunkExcluded(dhChunkPos))
-			{
-				continue;
-			}
+			// Excluded chunks (Cubism space/void, Sable plots) still need a placeholder chunk so
+			// the Minecraft generation region has every border chunk. They are skipped when
+			// chunks are submitted and are not stored as LODs.
 			
 			// create empty chunks outside the generation radius
 			if (!readFutureByDhChunkPos.containsKey(dhChunkPos))

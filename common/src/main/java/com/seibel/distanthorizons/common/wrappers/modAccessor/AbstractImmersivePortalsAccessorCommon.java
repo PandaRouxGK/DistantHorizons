@@ -51,6 +51,8 @@ public abstract class AbstractImmersivePortalsAccessorCommon extends AbstractImm
 	public static final long MS_BEFORE_WARNING_LOG = 5_000L;
 	
 	private static volatile boolean mixinWarningLogged = false;
+	private static volatile boolean newPortalRendererNoted = false;
+	private static volatile int newPortalRendererState = 0; // 0 = unchecked, 1 = legacy, 2 = portal views
 	public static volatile long lastUpdatedMsTime = -1L;
 	
 	
@@ -82,9 +84,41 @@ public abstract class AbstractImmersivePortalsAccessorCommon extends AbstractImm
 	
 	
 	
+	/** Immersive Portals 2.10+ renders portal views through PortalViewRenderer instead of the legacy RenderStates. */
+	private static boolean usesPortalViewRenderer()
+	{
+		if (newPortalRendererState == 0)
+		{
+			boolean found;
+			try
+			{
+				Class.forName("qouteall.imm_ptl.core.render.portalview.PortalViewRenderer");
+				found = true;
+			}
+			catch (Throwable ignored)
+			{
+				found = false;
+			}
+			newPortalRendererState = found ? 2 : 1;
+		}
+		return newPortalRendererState == 2;
+	}
+	
 	@Override
 	public void logWarningIfMixinNotRunRecently()
 	{
+		if (usesPortalViewRenderer())
+		{
+			// The old MixinImmersivePortalsRenderStates target (RenderStates.updatePreRenderInfo)
+			// no longer exists, so this warning is expected and harmless.
+			if (!newPortalRendererNoted)
+			{
+				newPortalRendererNoted = true;
+				LOGGER.info("Immersive Portals uses PortalViewRenderer: the legacy RenderStates mixin warning is suppressed.");
+			}
+			return;
+		}
+		
 		// if the variables haven't been updated recently, assume the mixin hasn't been applied properly and complain
 		long timeSinceLastUpdatedMs = System.currentTimeMillis() - lastUpdatedMsTime;
 		if (timeSinceLastUpdatedMs < MS_BEFORE_WARNING_LOG)

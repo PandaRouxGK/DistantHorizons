@@ -47,6 +47,8 @@ public abstract class AbstractCubismAccessorCommon implements ICubismAccessor
 	private static boolean available = false;
 	private static Method ofLevelMethod;
 	private static Method regionAtMethod;
+	private static Method sharesSeamMethod;
+	private static Method motionMethod;
 	private static int spaceRegion = FACE_COUNT;
 	
 	/** Cache per Minecraft level object, so the layout is not looked up on every chunk. */
@@ -67,6 +69,8 @@ public abstract class AbstractCubismAccessorCommon implements ICubismAccessor
 			Class<?> levelClass = Class.forName("net.minecraft.world.level.Level");
 			ofLevelMethod = layoutClass.getMethod("of", levelClass);
 			regionAtMethod = layoutClass.getMethod("regionAt", int.class, int.class);
+			sharesSeamMethod = layoutClass.getMethod("sharesSeam", int.class, int.class);
+			motionMethod = layoutClass.getMethod("motion", int.class, int.class);
 			try
 			{
 				spaceRegion = layoutClass.getField("SPACE").getInt(null);
@@ -204,6 +208,47 @@ public abstract class AbstractCubismAccessorCommon implements ICubismAccessor
 			}
 		}
 		return true;
+	}
+	
+	@Override
+	public boolean sharesSeam(ILevelWrapper levelWrapper, int face, int otherFace)
+	{
+		Object layout = getLayout(levelWrapper);
+		if (layout == null || sharesSeamMethod == null)
+		{
+			return false;
+		}
+		try
+		{
+			return (boolean) sharesSeamMethod.invoke(layout, face, otherFace);
+		}
+		catch (Throwable e)
+		{
+			available = false;
+			LOGGER.warn("Cubism seam lookup failed: [" + e + "].");
+			return false;
+		}
+	}
+	
+	@Override
+	public int[] getSeamMotion(ILevelWrapper levelWrapper, int fromFace, int toFace)
+	{
+		Object layout = getLayout(levelWrapper);
+		if (layout == null || motionMethod == null)
+		{
+			return null;
+		}
+		try
+		{
+			int[] motion = (int[]) motionMethod.invoke(layout, fromFace, toFace);
+			return motion == null ? null : motion.clone();
+		}
+		catch (Throwable e)
+		{
+			available = false;
+			LOGGER.warn("Cubism seam motion lookup failed: [" + e + "].");
+			return null;
+		}
 	}
 	
 }

@@ -37,6 +37,7 @@ public abstract class AbstractSableAccessorCommon implements ISableAccessor
 	private static final DhLogger LOGGER = new DhLoggerBuilder().build();
 	
 	private static final AtomicBoolean LOGGED_PLOT_SKIP = new AtomicBoolean(false);
+	private static final AtomicBoolean LOGGED_LOOKUP_WARNING = new AtomicBoolean(false);
 	
 	private static boolean initialized = false;
 	private static boolean available = false;
@@ -93,6 +94,10 @@ public abstract class AbstractSableAccessorCommon implements ISableAccessor
 		catch (Throwable e)
 		{
 			// The container may not exist yet while the level is being created.
+			if (LOGGED_LOOKUP_WARNING.compareAndSet(false, true))
+			{
+				LOGGER.warn("Sable plot container lookup failed for level [" + level.getClass().getName() + "]", e);
+			}
 			return null;
 		}
 	}

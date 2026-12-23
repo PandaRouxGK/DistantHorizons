@@ -365,11 +365,28 @@ public class MixinLevelRenderer
 		// prevents compositing stale textures if DH doesn't render this frame
 		BlazeDhMcCompositeRenderer.INSTANCE.clearPending();
 		
-		// DH draws nothing in an Immersive Portals portal view
+		// Actual portal traversal draws no source LODs. Portal destination views draw the
+		// destination level LODs with the destination camera and projection.
 		IImmersivePortalsAccessor immersivePortals = ModAccessorInjector.INSTANCE.get(IImmersivePortalsAccessor.class);
-		if (immersivePortals != null && immersivePortals.isRenderingPortal())
+		boolean portalView = immersivePortals != null
+			&& immersivePortals.isRenderingPortal()
+			&& immersivePortals.isRenderingPortalViews();
+		if (immersivePortals != null
+			&& immersivePortals.isRenderingPortal()
+			&& !portalView)
 		{
 			return;
+		}
+		
+		if (portalView)
+		{
+			ClientLevel renderLevel = net.minecraft.client.Minecraft.getInstance().level;
+			if (renderLevel != null)
+			{
+				ClientApi.RENDER_STATE.clientLevelWrapper = ClientLevelWrapper.getWrapperIfDifferent(
+					ClientApi.RENDER_STATE.clientLevelWrapper, renderLevel);
+			}
+			ClientApi.RENDER_STATE.partialTickTime = MinecraftRenderWrapper.INSTANCE.getPartialTickTime();
 		}
 		
 		ClientApi.RENDER_STATE.mcModelViewMatrix = McObjectConverter.convert(RenderSystem.getModelViewStack());
